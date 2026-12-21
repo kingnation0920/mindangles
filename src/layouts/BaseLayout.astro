@@ -96,5 +96,22 @@ const ogImageUrl = new URL(image, SITE.domain).href;
       <slot />
     </main>
     <Footer />
+    <script is:inline type="text/javascript" src="//wcs.pstatic.net/wcslog.js"></script>
+    <script is:inline type="text/javascript">
+      if (!wcs_add) var wcs_add = {};
+      wcs_add["wa"] = "e67aca779f7ae";
+      if (window.wcs && (location.hostname === "mindangles.com" || location.hostname === "www.mindangles.com")) {
+        wcs_do();
+      }
+    </script>
+    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-SC4DE4048S"></script>
+    <script is:inline>
+      if (location.hostname === "mindangles.com" || location.hostname === "www.mindangles.com") {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-SC4DE4048S');
+      }
+    </script>
   </body>
 </html>
