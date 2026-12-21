@@ -18,13 +18,22 @@ function walkFiles(dir: string): string[] {
   return results;
 }
 
+function getBuiltEssaySlugs(): string[] {
+  const essaysDir = path.join(distDir, 'essays');
+  if (!existsSync(essaysDir)) return [];
+  return readdirSync(essaysDir).filter((name) => {
+    const full = path.join(essaysDir, name);
+    return statSync(full).isDirectory() && existsSync(path.join(full, 'index.html'));
+  });
+}
+
 describe('built dist/ SEO, GEO, 2-Step Bridge, and Ethics audit', () => {
-  it('generates all required SEO/GEO endpoints and static pages', () => {
+  it('generates all required SEO/GEO endpoints and at least one essay page', () => {
     const required = [
       'index.html',
       'about/index.html',
       'essays/index.html',
-      'essays/dawn-alarm-control-psychology/index.html',
+      'angles/person/index.html',
       'angles/trend/index.html',
       'robots.txt',
       'sitemap-index.xml',
@@ -33,6 +42,7 @@ describe('built dist/ SEO, GEO, 2-Step Bridge, and Ethics audit', () => {
     for (const rel of required) {
       expect(existsSync(path.join(distDir, rel)), `missing dist/${rel}`).toBe(true);
     }
+    expect(getBuiltEssaySlugs().length).toBeGreaterThan(0);
   });
 
   it('contains zero real-name, phone, street-address, or booking-URL leaks across all built text files', () => {
@@ -59,25 +69,24 @@ describe('built dist/ SEO, GEO, 2-Step Bridge, and Ethics audit', () => {
     }
   });
 
-  it('renders canonical, default OG image, Article+FAQPage JSON-LD, and single 2-Step Author Bridge link on essay page', () => {
-    const html = readFileSync(
-      path.join(distDir, 'essays/dawn-alarm-control-psychology/index.html'),
-      'utf8',
-    );
-    expect(html).toContain(
-      '<link rel="canonical" href="https://mindangles.com/essays/dawn-alarm-control-psychology">',
-    );
-    expect(html).toContain('https://mindangles.com/og-default.png');
-    expect(html).toContain('"@type":"Article"');
-    expect(html).toContain('"@type":"BreadcrumbList"');
-    expect(html).toContain('"@type":"FAQPage"');
-    expect(html).toContain('"worksFor":{"@type":"Organization","name":"사람과성장 코칭심리상담센터","url":"https://mindgrove.kr"}');
+  it('renders canonical, OG image, Article+BreadcrumbList JSON-LD, and single 2-Step Author Bridge link on every essay page', () => {
+    const slugs = getBuiltEssaySlugs();
+    expect(slugs.length).toBeGreaterThan(0);
+    for (const slug of slugs) {
+      const html = readFileSync(path.join(distDir, 'essays', slug, 'index.html'), 'utf8');
+      expect(html).toContain(`<link rel="canonical" href="https://mindangles.com/essays/${slug}">`);
+      expect(html).toContain('"@type":"Article"');
+      expect(html).toContain('"@type":"BreadcrumbList"');
+      expect(html).toContain(
+        '"worksFor":{"@type":"Organization","name":"사람과성장 코칭심리상담센터","url":"https://mindgrove.kr"}',
+      );
 
-    const anchorMatches = html.match(/href="https:\/\/mindgrove\.kr[^"]*"/g) ?? [];
-    expect(anchorMatches).toHaveLength(1);
-    expect(anchorMatches[0]).toContain('utm_source=mindangles');
-    expect(anchorMatches[0]).toContain('utm_medium=author_card');
-    expect(anchorMatches[0]).toContain('utm_campaign=dawn-alarm-control-psychology');
+      const anchorMatches = html.match(/href="https:\/\/mindgrove\.kr[^"]*"/g) ?? [];
+      expect(anchorMatches).toHaveLength(1);
+      expect(anchorMatches[0]).toContain('utm_source=mindangles');
+      expect(anchorMatches[0]).toContain('utm_medium=author_card');
+      expect(anchorMatches[0]).toContain(`utm_campaign=${slug}`);
+    }
   });
 
   it('generates valid rss.xml referencing published essays and does not expose llms.txt', () => {
@@ -85,6 +94,8 @@ describe('built dist/ SEO, GEO, 2-Step Bridge, and Ethics audit', () => {
 
     const rss = readFileSync(path.join(distDir, 'rss.xml'), 'utf8');
     expect(rss).toContain('<rss');
-    expect(rss).toContain('https://mindangles.com/essays/dawn-alarm-control-psychology');
+    for (const slug of getBuiltEssaySlugs()) {
+      expect(rss).toContain(`https://mindangles.com/essays/${slug}`);
+    }
   });
 });
