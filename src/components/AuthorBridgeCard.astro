@@ -1,0 +1,83 @@
+---
+import { SITE } from '../data/site';
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const bridgeUrl = `${SITE.orgAboutUrl}?utm_source=mindangles&utm_medium=author_card&utm_campaign=${encodeURIComponent(slug)}`;
+---
+
+<aside class="author-bridge" aria-label="글쓴이 소개">
+  <div class="author-meta">
+    <p class="author-label">{SITE.authorByline}</p>
+    <p class="author-credential">{SITE.authorTitle}</p>
+  </div>
+  <p class="author-bio">{SITE.authorBio}</p>
+  <a
+    class="bridge-link"
+    href={bridgeUrl}
+    target="_blank"
+    rel="noopener"
+  >
+    <span>{SITE.orgName} 살펴보기</span>
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </a>
+</aside>
+
+<style>
+  .author-bridge {
+    max-width: var(--prose-max);
+    margin: 2.75rem 0 0;
+    padding: 1.75rem;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  .author-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .author-label {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .author-credential {
+    margin: 0;
+    font-size: 0.84375rem;
+    color: var(--ink-muted);
+  }
+
+  .author-bio {
+    margin: 0 0 1rem;
+    font-size: 0.9375rem;
+    line-height: 1.75;
+    color: var(--ink-body);
+  }
+
+  .bridge-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .bridge-link:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+  }
+</style>

@@ -1,0 +1,102 @@
+---
+import { SITE } from '../data/site';
+
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = '/' } = Astro.props;
+
+const navItems = [
+  { href: '/essays', label: 'Essays' },
+  { href: '/angles/trend', label: 'Angles' },
+  { href: '/about', label: 'About' },
+];
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand-mark" href="/" aria-label={`${SITE.name} 홈`}>
+      <span class="brand-wordmark">MIND ANGLES</span>
+    </a>
+    <nav class="site-nav" aria-label="주 메뉴">
+      {navItems.map((item) => {
+        const active =
+          currentPath === item.href ||
+          (item.href === '/angles/trend' && currentPath.startsWith('/angles/')) ||
+          (item.href === '/essays' && currentPath.startsWith('/essays'));
+        return (
+          <a
+            href={item.href}
+            class:list={['nav-link', { active }]}
+            aria-current={active ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(250, 250, 250, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 64px;
+    gap: 1rem;
+  }
+
+  .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.25rem 0;
+  }
+
+  .brand-wordmark {
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--ink-primary);
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    border-radius: var(--radius-sm);
+  }
+
+  .nav-link:hover,
+  .nav-link.active {
+    color: var(--ink-primary);
+  }
+
+  .nav-link.active {
+    font-weight: 600;
+    box-shadow: inset 0 -2px 0 var(--accent);
+    border-radius: 0;
+  }
+</style>

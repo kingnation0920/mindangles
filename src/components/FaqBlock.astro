@@ -1,0 +1,101 @@
+---
+import type { EssayFaqItem } from '../lib/jsonld';
+
+interface Props {
+  faqs: readonly EssayFaqItem[];
+}
+
+const { faqs } = Astro.props;
+---
+
+{faqs.length > 0 && (
+  <section id="essay-faq" class="faq-section" aria-labelledby="faq-heading">
+    <span class="faq-kicker">KEY QUESTIONS</span>
+    <h2 id="faq-heading" class="faq-title">핵심 쟁점 Q&amp;A</h2>
+    <dl class="faq-list">
+      {faqs.map((item) => (
+        <div class="faq-item">
+          <dt>
+            <span class="faq-prefix">Q.</span>
+            <span>{item.q}</span>
+          </dt>
+          <dd>
+            <span class="faq-prefix answer">A.</span>
+            <span>{item.a}</span>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+)}
+
+<style>
+  .faq-section {
+    max-width: var(--prose-max);
+    margin: 3.25rem 0 2.5rem;
+    padding-top: 2.25rem;
+    border-top: 1px solid var(--border);
+    scroll-margin-top: 5.5rem;
+  }
+
+  .faq-kicker {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+
+  .faq-title {
+    margin: 0.35rem 0 1.5rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .faq-list {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .faq-item {
+    padding: 1.35rem 1.5rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  .faq-item dt {
+    display: grid;
+    grid-template-columns: 1.5rem 1fr;
+    gap: 0.5rem;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.55;
+    color: var(--ink-primary);
+    margin-bottom: 0.75rem;
+  }
+
+  .faq-item dd {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1.5rem 1fr;
+    gap: 0.5rem;
+    font-size: 0.96875rem;
+    line-height: 1.8;
+    color: var(--ink-body);
+  }
+
+  .faq-prefix {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .faq-prefix.answer {
+    color: var(--ink-muted);
+  }
+</style>
