@@ -29,7 +29,6 @@ describe('built dist/ SEO, GEO, 2-Step Bridge, and Ethics audit', () => {
       'robots.txt',
       'sitemap-index.xml',
       'rss.xml',
-      'llms.txt',
     ];
     for (const rel of required) {
       expect(existsSync(path.join(distDir, rel)), `missing dist/${rel}`).toBe(true);
@@ -81,11 +80,8 @@ describe('built dist/ SEO, GEO, 2-Step Bridge, and Ethics audit', () => {
     expect(anchorMatches[0]).toContain('utm_campaign=dawn-alarm-control-psychology');
   });
 
-  it('generates valid llms.txt and rss.xml referencing published essays', () => {
-    const llms = readFileSync(path.join(distDir, 'llms.txt'), 'utf8');
-    expect(llms).toContain('https://mindangles.com');
-    expect(llms).toContain('https://mindgrove.kr');
-    expect(llms).toContain('/essays/dawn-alarm-control-psychology');
+  it('generates valid rss.xml referencing published essays and does not expose llms.txt', () => {
+    expect(existsSync(path.join(distDir, 'llms.txt'))).toBe(false);
 
     const rss = readFileSync(path.join(distDir, 'rss.xml'), 'utf8');
     expect(rss).toContain('<rss');
