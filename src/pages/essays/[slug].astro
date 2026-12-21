@@ -1,0 +1,208 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ReadingProgress from '../../components/ReadingProgress.astro';
+import SummaryBox from '../../components/SummaryBox.astro';
+import Toc from '../../components/Toc.astro';
+import AnglesBox from '../../components/AnglesBox.astro';
+import FaqBlock from '../../components/FaqBlock.astro';
+import AuthorBridgeCard from '../../components/AuthorBridgeCard.astro';
+import EssayCard from '../../components/EssayCard.astro';
+import { TOPIC_MAP } from '../../data/site';
+import { formatKoreanDate, getPublishedEssays, getRelatedEssays } from '../../lib/essays';
+import { buildEssayJsonLd } from '../../lib/jsonld';
+
+export async function getStaticPaths() {
+  const essays = await getPublishedEssays();
+  return essays.map((essay) => ({
+    params: { slug: essay.id },
+    props: { essay },
+  }));
+}
+
+const { essay } = Astro.props;
+const { Content, headings } = await render(essay);
+const topic = TOPIC_MAP[essay.data.topic];
+const related = await getRelatedEssays(essay.id, essay.data.topic, 3);
+const wordCount = (essay.body ?? '').replace(/\s+/g, '').length;
+
+const jsonLd = buildEssayJsonLd({
+  slug: essay.id,
+  title: essay.data.title,
+  description: essay.data.description,
+  topic: essay.data.topic,
+  publishedAt: essay.data.publishedAt,
+  updatedAt: essay.data.updatedAt,
+  readingMinutes: essay.data.readingMinutes,
+  wordCount,
+  ogImage: essay.data.ogImage,
+  faqs: essay.data.faqs,
+});
+---
+
+<BaseLayout
+  title={essay.data.title}
+  description={essay.data.description}
+  pathname={`/essays/${essay.id}`}
+  image={essay.data.ogImage}
+  type="article"
+  publishedAt={essay.data.publishedAt}
+  updatedAt={essay.data.updatedAt}
+  section={topic.label}
+  jsonLd={jsonLd}
+>
+  <ReadingProgress />
+
+  <article class="essay-article">
+    {essay.data.postId && (
+      <span hidden data-publisher-post-id={essay.data.postId}></span>
+    )}
+
+    <header class="essay-header">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="경로">
+          <a href="/">홈</a>
+          <span aria-hidden="true">/</span>
+          <a href={`/angles/${essay.data.topic}`}>{topic.label}</a>
+        </nav>
+
+        <h1 class="essay-title">{essay.data.title}</h1>
+
+        <div class="essay-meta">
+          <a class="meta-topic" href={`/angles/${essay.data.topic}`}>
+            {topic.label}
+          </a>
+          <span aria-hidden="true">&middot;</span>
+          <time datetime={essay.data.publishedAt.toISOString()}>
+            {formatKoreanDate(essay.data.publishedAt)}
+          </time>
+          <span aria-hidden="true">&middot;</span>
+          <span>약 {essay.data.readingMinutes}분 읽기</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="container essay-layout">
+      <div class="essay-main">
+        <SummaryBox lines={essay.data.summaryLines} />
+
+        <div class="essay-prose">
+          <Content />
+        </div>
+
+        <AnglesBox takeaways={essay.data.takeaways} />
+        <FaqBlock faqs={essay.data.faqs} />
+        <AuthorBridgeCard slug={essay.id} />
+      </div>
+
+      <Toc
+        headings={headings}
+        hasTakeaways={essay.data.takeaways.length > 0}
+        hasFaqs={essay.data.faqs.length > 0}
+      />
+    </div>
+  </article>
+
+  {related.length > 0 && (
+    <section class="related-section" aria-labelledby="related-heading">
+      <div class="container">
+        <h2 id="related-heading" class="related-heading">함께 읽을 다른 각도</h2>
+        <div class="related-grid">
+          {related.map((item) => (
+            <EssayCard essay={item} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .essay-header {
+    padding: 2.75rem 0 2.25rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-surface);
+  }
+
+  @media (min-width: 768px) {
+    .essay-header {
+      padding: 3.75rem 0 2.75rem;
+    }
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+    margin-bottom: 1.25rem;
+  }
+
+  .breadcrumb a:hover {
+    color: var(--accent);
+  }
+
+  .essay-title {
+    margin: 0 0 1.25rem;
+    max-width: 24ch;
+    font-size: clamp(1.65rem, 3.4vw, 2.5rem);
+    line-height: 1.32;
+    font-weight: 700;
+    color: var(--ink-primary);
+    text-wrap: balance;
+  }
+
+  .essay-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.65rem;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+  }
+
+  .meta-topic {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .essay-layout {
+    padding-top: 2.25rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+  }
+
+  @media (min-width: 1120px) {
+    .essay-layout {
+      grid-template-columns: minmax(0, 720px) minmax(220px, 280px);
+      justify-content: space-between;
+    }
+  }
+
+  .related-section {
+    margin-top: 4rem;
+    padding-top: 3rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .related-heading {
+    margin: 0 0 1.5rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .related-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

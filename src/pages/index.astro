@@ -1,0 +1,174 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EssayCard from '../components/EssayCard.astro';
+import { SITE, TOPICS } from '../data/site';
+import { getPublishedEssays } from '../lib/essays';
+import { buildWebsiteJsonLd } from '../lib/jsonld';
+
+const essays = await getPublishedEssays();
+const [leadEssay, ...restEssays] = essays;
+---
+
+<BaseLayout
+  title={SITE.name}
+  description={SITE.description}
+  pathname="/"
+  jsonLd={buildWebsiteJsonLd()}
+>
+  <section class="hero">
+    <div class="container">
+      <p class="eyebrow">INVESTIGATIVE PSYCHOLOGY ESSAYS</p>
+      <h1 class="hero-title">{SITE.tagline}</h1>
+      <p class="hero-desc">{SITE.description}</p>
+
+      <nav class="topic-strip" aria-label="주제별 각도">
+        <a class="topic-pill active" href="/essays">전체 ({essays.length})</a>
+        {TOPICS.map((topic) => (
+          <a class="topic-pill" href={`/angles/${topic.id}`}>
+            {topic.shortLabel}
+          </a>
+        ))}
+      </nav>
+    </div>
+  </section>
+
+  <section class="feed-section">
+    <div class="container">
+      {leadEssay && (
+        <div class="lead-block">
+          <p class="section-label">LATEST ESSAY</p>
+          <EssayCard essay={leadEssay} indexLabel="01" featured={true} />
+        </div>
+      )}
+
+      {restEssays.length > 0 && (
+        <div class="archive-block">
+          <div class="section-head">
+            <p class="section-label">RECENT ANGLES</p>
+            <a class="all-link" href="/essays">전체 보기 &rarr;</a>
+          </div>
+          <div class="essay-grid">
+            {restEssays.slice(0, 6).map((essay, idx) => (
+              <EssayCard
+                essay={essay}
+                indexLabel={String(idx + 2).padStart(2, '0')}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding: 3.5rem 0 2.5rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-surface);
+  }
+
+  @media (min-width: 768px) {
+    .hero {
+      padding: 4.5rem 0 3.25rem;
+    }
+  }
+
+  .hero-title {
+    margin: 0.75rem 0 1rem;
+    max-width: 24ch;
+    font-size: clamp(1.75rem, 3.6vw, 2.625rem);
+    line-height: 1.3;
+    font-weight: 700;
+    color: var(--ink-primary);
+    text-wrap: balance;
+  }
+
+  .hero-desc {
+    margin: 0;
+    max-width: 60ch;
+    font-size: 1rem;
+    line-height: 1.75;
+    color: var(--ink-muted);
+  }
+
+  .topic-strip {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .topic-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ink-body);
+    background: var(--bg-canvas);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+
+  .topic-pill:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .topic-pill.active {
+    background: var(--ink-primary);
+    border-color: var(--ink-primary);
+    color: #FFFFFF;
+  }
+
+  .feed-section {
+    padding-top: 3rem;
+  }
+
+  .section-label {
+    margin: 0 0 1rem;
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+  }
+
+  .archive-block {
+    margin-top: 3.5rem;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .section-head .section-label {
+    margin: 0;
+  }
+
+  .all-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .essay-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .essay-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,150 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EssayCard from '../../components/EssayCard.astro';
+import { TOPICS, TOPIC_MAP, type TopicId } from '../../data/site';
+import { getEssaysByTopic } from '../../lib/essays';
+import { buildTopicJsonLd } from '../../lib/jsonld';
+
+export async function getStaticPaths() {
+  return TOPICS.map((topic) => ({
+    params: { topic: topic.id },
+    props: { topicId: topic.id as TopicId },
+  }));
+}
+
+const { topicId } = Astro.props;
+const topic = TOPIC_MAP[topicId];
+const essays = await getEssaysByTopic(topicId);
+---
+
+<BaseLayout
+  title={topic.label}
+  description={topic.description}
+  pathname={`/angles/${topic.id}`}
+  jsonLd={buildTopicJsonLd(topicId, essays.length)}
+>
+  <section class="topic-header">
+    <div class="container">
+      <p class="eyebrow">ANGLE TOPIC</p>
+      <h1 class="topic-title">{topic.label}</h1>
+      <p class="topic-desc">{topic.description}</p>
+
+      <nav class="topic-strip" aria-label="다른 주제 보기">
+        <a class="topic-pill" href="/essays">전체</a>
+        {TOPICS.map((item) => (
+          <a
+            class:list={['topic-pill', { active: item.id === topicId }]}
+            href={`/angles/${item.id}`}
+            aria-current={item.id === topicId ? 'page' : undefined}
+          >
+            {item.shortLabel}
+          </a>
+        ))}
+      </nav>
+    </div>
+  </section>
+
+  <section class="topic-body">
+    <div class="container">
+      {essays.length > 0 ? (
+        <div class="essay-grid">
+          {essays.map((essay, idx) => (
+            <EssayCard
+              essay={essay}
+              indexLabel={String(essays.length - idx).padStart(2, '0')}
+            />
+          ))}
+        </div>
+      ) : (
+        <div class="empty-state">
+          <p>이 각도의 첫 번째 추적 에세이를 준비하고 있습니다.</p>
+          <a class="back-link" href="/essays">전체 에세이 보기 &rarr;</a>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .topic-header {
+    padding: 3rem 0 2.25rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-surface);
+  }
+
+  .topic-title {
+    margin: 0.65rem 0 0.75rem;
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    color: var(--ink-primary);
+  }
+
+  .topic-desc {
+    margin: 0;
+    max-width: 60ch;
+    color: var(--ink-muted);
+    line-height: 1.75;
+  }
+
+  .topic-strip {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .topic-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.95rem;
+    font-size: 0.875rem;
+    color: var(--ink-body);
+    background: var(--bg-canvas);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+
+  .topic-pill:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .topic-pill.active {
+    background: var(--ink-primary);
+    border-color: var(--ink-primary);
+    color: #FFFFFF;
+  }
+
+  .topic-body {
+    padding-top: 2.5rem;
+  }
+
+  .essay-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .essay-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .empty-state {
+    padding: 3rem 2rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--ink-muted);
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 0.5rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+</style>

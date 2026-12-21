@@ -1,0 +1,149 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { EDITORIAL_PRINCIPLES, SITE } from '../data/site';
+
+const orgLink = `${SITE.orgAboutUrl}?utm_source=mindangles&utm_medium=about&utm_campaign=editorial_about`;
+---
+
+<BaseLayout
+  title="About & Editorial Policy"
+  description={`${SITE.name}의 시선, 원출처 검증과 비진단 편집 원칙, 그리고 글을 쓰는 사람에 대한 안내입니다.`}
+  pathname="/about"
+>
+  <article class="about-page">
+    <header class="about-header">
+      <div class="container">
+        <p class="eyebrow">ABOUT MIND ANGLES</p>
+        <h1 class="about-title">사실을 끝까지 따라간 눈으로 마음을 읽고, 그 시선을 내 삶으로 돌려놓는 곳</h1>
+        <p class="about-lead">{SITE.description}</p>
+      </div>
+    </header>
+
+    <div class="container about-content">
+      <section class="about-section">
+        <h2>무엇을 쓰는가</h2>
+        <p>
+          차가운 비판 칼럼도, 근거 없는 위로 에세이도 쓰지 않습니다.
+          동시대의 사회현상과 실존 인물의 선택을 공개된 1차 기록으로 확인한 뒤,
+          심리학의 두 가지 이상의 각도(Mind Angles)와 검증된 연구로 이면을 살핍니다.
+          그리고 마지막에는 그 이야기를 타인의 뉴스로 닫지 않고, 오늘을 사는 우리 일상의 마음으로 조용히 비춰 봅니다.
+        </p>
+      </section>
+
+      <section class="about-section">
+        <h2>편집 · 윤리 원칙</h2>
+        <ol class="principle-list">
+          {EDITORIAL_PRINCIPLES.map((principle, idx) => (
+            <li>
+              <span class="display-num principle-num">0{idx + 1}</span>
+              <p>{principle}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="about-section">
+        <h2>글쓴이와 운영 주체</h2>
+        <p>
+          <strong>{SITE.authorByline}</strong> ({SITE.authorTitle})이 직접 조사하고 기록합니다.
+          낮에는 <strong>{SITE.orgName}</strong>에서 사람의 마음을 듣고, 저녁에는 상담실 밖에서 만난 세상의 장면을 글로 정리합니다.
+        </p>
+        <p class="about-org-link">
+          <a href={orgLink} target="_blank" rel="noopener">
+            {SITE.orgName} 공식 홈페이지 살펴보기 &rarr;
+          </a>
+        </p>
+      </section>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .about-header {
+    padding: 3.25rem 0 2.5rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-surface);
+  }
+
+  .about-title {
+    margin: 0.75rem 0 1rem;
+    max-width: 24ch;
+    font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+    line-height: 1.35;
+    color: var(--ink-primary);
+    text-wrap: balance;
+  }
+
+  .about-lead {
+    margin: 0;
+    max-width: 60ch;
+    color: var(--ink-muted);
+    line-height: 1.8;
+  }
+
+  .about-content {
+    padding-top: 2.75rem;
+    max-width: calc(var(--prose-max) + 4rem);
+  }
+
+  .about-section {
+    max-width: var(--prose-max);
+    margin-bottom: 3rem;
+  }
+
+  .about-section h2 {
+    margin: 0 0 1rem;
+    font-size: 1.3rem;
+    color: var(--ink-primary);
+  }
+
+  .about-section p {
+    margin: 0 0 1.25rem;
+    line-height: 1.85;
+    color: var(--ink-body);
+  }
+
+  .principle-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .principle-list li {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    gap: 0.75rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  .principle-num {
+    color: var(--accent);
+    font-size: 0.875rem;
+    padding-top: 0.2rem;
+  }
+
+  .principle-list p {
+    margin: 0;
+    font-size: 0.96875rem;
+    line-height: 1.75;
+  }
+
+  .about-org-link a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .about-org-link a:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+  }
+</style>
