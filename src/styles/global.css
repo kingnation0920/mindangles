@@ -1,0 +1,219 @@
+:root {
+  --bg-canvas: #FAFAFA;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F4F4F5;
+  --ink-primary: #18181B;
+  --ink-body: #27272A;
+  --ink-muted: #52525B;
+  --accent: #3730A3;
+  --accent-hover: #312E81;
+  --accent-soft: #EEF2FF;
+  --border: #E4E4E7;
+
+  --font-display: 'Libre Bodoni', Georgia, serif;
+  --font-sans: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Noto Serif KR', Georgia, serif;
+
+  --container-max: 1120px;
+  --prose-max: 68ch;
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-5: 3rem;
+  --space-6: 4.5rem;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--bg-canvas);
+  color: var(--ink-body);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--bg-canvas);
+  color: var(--ink-body);
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--ink-primary);
+  color: #FFFFFF;
+  padding: 0.75rem 1.25rem;
+  z-index: 1000;
+  font-size: 0.9375rem;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding: 0 2rem;
+  }
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.display-num {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Longform essay typography */
+.essay-prose {
+  max-width: var(--prose-max);
+  font-size: 1.03125rem;
+  line-height: 1.85;
+  color: var(--ink-body);
+}
+
+@media (min-width: 768px) {
+  .essay-prose {
+    font-size: 1.09375rem;
+  }
+}
+
+.essay-prose > p {
+  margin: 0 0 1.55em;
+}
+
+.essay-prose h2 {
+  margin: 2.75rem 0 1.15rem;
+  font-size: 1.375rem;
+  line-height: 1.45;
+  font-weight: 700;
+  color: var(--ink-primary);
+  text-wrap: balance;
+  scroll-margin-top: 5.5rem;
+}
+
+.essay-prose h3 {
+  margin: 2rem 0 0.85rem;
+  font-size: 1.15rem;
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--ink-primary);
+  scroll-margin-top: 5.5rem;
+}
+
+.essay-prose blockquote {
+  margin: 2rem 0;
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  border-left: 2px solid var(--ink-primary);
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  color: var(--ink-primary);
+}
+
+.essay-prose blockquote p {
+  margin: 0;
+}
+
+.essay-prose figure.essay-image {
+  margin: 2.25rem 0;
+}
+
+.essay-prose figure.essay-image img {
+  width: 100%;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+
+.essay-prose figure.essay-image figcaption {
+  margin-top: 0.625rem;
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+}
+
+.essay-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2rem 0;
+  font-size: 0.9375rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+}
+
+.essay-prose th,
+.essay-prose td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.essay-prose th {
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
