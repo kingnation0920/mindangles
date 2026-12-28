@@ -30,7 +30,7 @@ const {
 
 const normalizedPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
 const canonical = new URL(normalizedPath, SITE.domain).href;
-const pageTitle = title === SITE.name ? `${SITE.name} | ${SITE.tagline}` : `${title} | ${SITE.name}`;
+const pageTitle = title === SITE.name ? `${SITE.name} | ${SITE.seoTagline}` : `${title} | ${SITE.name}`;
 const ogImageUrl = new URL(image, SITE.domain).href;
 ---
 

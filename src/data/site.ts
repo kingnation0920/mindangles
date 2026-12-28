@@ -18,6 +18,7 @@ export const SITE = {
   koName: '마인드 앵글스',
   domain: 'https://mindangles.com',
   tagline: '하나의 현상과 마음을 여러 각도에서 비추는 심리 추적 에세이',
+  seoTagline: '다각도 심리 추적 에세이 매거진',
   description:
     '동시대의 사회현상과 실존 인물의 선택을 공개자료와 심리학의 다각도로 풀어내고, 우리 일상의 마음으로 돌려놓는 1인칭 심리에세이 매거진.',
   authorName: '사람과성장 센터장',
